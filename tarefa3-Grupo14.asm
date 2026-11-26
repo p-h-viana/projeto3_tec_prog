@@ -29,4 +29,24 @@ mov byte [rsi + rax], 0 ; poe null no final
 pop rbp
 ret
 
+escreve_string:
+push rbp
+mov rbp, rsp
 
+mov rsi, [rbp + 16] 
+
+xor rdx, rdx
+
+.conta_loop:
+cmp byte [rdx+rsi], 0 
+je .escreve
+inc rdx
+jmp .conta_loop
+
+.escreve:
+mov rax, 1 
+mov rdi, 1
+syscall
+
+pop rbp 
+ret 
