@@ -14,6 +14,19 @@ le_string:
     mov rax, 0
     mov rdi, 0
     syscall
-escreve_string(char* buffer)
 
-mov rax 1 
+cmp rax, 0 ; ve se tem algo 
+jle .fim
+
+cmp byte [rsi + rax - 1], 10 ; ve se tem enter 
+jne .coloca_nul
+dec rax
+
+.coloca_nul:
+mov byte [rsi + rax], 0 ; poe null no final 
+
+.fim:
+pop rbp
+ret
+
+
