@@ -1,3 +1,6 @@
+ASM = nasm
+ASMFLAGS = -f elf64
+LD = ld
 TARGET = tarefa3
 SOURCE = tarefa3-Grupo14.asm
 OBJECT = tarefa3.o
@@ -7,12 +10,10 @@ OBJECT = tarefa3.o
 all: $(TARGET)
 
 $(TARGET): $(OBJECT)
-
-
+	$(LD) $(OBJECT) -o $(TARGET)
 
 $(OBJECT): $(SOURCE)
-
-
+	$(ASM) $(ASMFLAGS) $(SOURCE) -o $(OBJECT)
 
 run: $(TARGET)
 	./$(TARGET)
