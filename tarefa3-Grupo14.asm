@@ -125,7 +125,11 @@ gera_string_hexadecimal:
     pop  rbp
     ret
 
-abre_arquivo:
+; abre_arquivo(char* nome_arquivo, int modo_abertura)
+; Abre um arquivo com sys_open. Devolve o descritor em RAX.
+; modo 0 = leitura, modo 577 = escrita + criação + truncamento
+
+abre_arquivo: 
     push rbp
     mov  rbp, rsp
     push rdi
@@ -144,6 +148,8 @@ abre_arquivo:
     pop  rbp
     ret
 
+; fecha_arquivo(int descritor_arquivo)
+; Fecha um arquivo aberto com sys_close.
 fecha_arquivo:
     push rbp
     mov  rbp, rsp
@@ -157,6 +163,8 @@ fecha_arquivo:
     pop  rbp
     ret
 
+; le_byte_arquivo(int descritor_arquivo, char* byte_arq)
+; Lê 1 byte do arquivo. Devolve em RAX quantos bytes leu (0 = fim do arquivo).
 le_byte_arquivo:
     push rbp
     mov  rbp, rsp
@@ -164,10 +172,10 @@ le_byte_arquivo:
     push rsi
     push rdx
 
-    mov  rax, 0             ; sys_read
+    mov  rax, 0             
     mov  rdi, [rbp + 16]    ; descritor
-    mov  rsi, [rbp + 24]    ; endereço onde guardar o byte
-    mov  rdx, 1             ; ler só 1 byte
+    mov  rsi, [rbp + 24]    
+    mov  rdx, 1             
     syscall
 
     pop  rdx
