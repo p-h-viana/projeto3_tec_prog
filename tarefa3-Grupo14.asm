@@ -125,6 +125,18 @@ gera_string_hexadecimal:
     pop  rbp
     ret
 
+    abre_arquivo:
+    push rbp
+    mov  rbp, rsp
+    push rdi
+    push rsi
+    push rdx
+
+    pop  rdx
+    pop  rsi
+    pop  rdi
+    pop  rbp
+    ret
 
 
 _start:
