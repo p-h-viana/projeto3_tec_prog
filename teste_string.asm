@@ -8,6 +8,7 @@ section .bss
     buffer_hex resb 16
 
 section .text
+%define TESTE
 %include "tarefa3-Grupo14.asm"
 
 _start:
@@ -16,6 +17,7 @@ _start:
     mov  rsi, 577
     mov  rdx, 438
     syscall
+    mov  [descritor], rax
     lea  rbx, [buffer_hex]
     push rbx
     push 0x41

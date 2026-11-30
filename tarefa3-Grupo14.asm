@@ -195,6 +195,7 @@ le_byte_arquivo:
     pop  rbp
     ret
 
+%ifndef TESTE
 _start:
     ; pede e abre o arquivo de entrada
     push msg_in
@@ -319,3 +320,4 @@ erro:
     mov  rax, 60
     mov  rdi, 1
     syscall
+%endif
