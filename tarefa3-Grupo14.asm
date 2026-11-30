@@ -14,11 +14,11 @@ section .text
 global _start
 
 le_string:
-; salva rbp para nao sobrescrever 
+; salva rbp para nao sobrescrever
     push rbp
     mov rbp, rsp
 
-;coloca os parametros nos registradores certos 
+;coloca os parametros nos registradores certos
 
     mov rsi, [rbp + 16]
     mov rdx, [rbp + 24]
@@ -30,15 +30,15 @@ le_string:
     mov rdi, 0
     syscall
 
-cmp rax, 0 ; ve se tem algo 
+cmp rax, 0 ; ve se tem algo
 jle .fim
 
-cmp byte [rsi + rax - 1], 10 ; ve se tem enter 
+cmp byte [rsi + rax - 1], 10 ; ve se tem enter
 jne .coloca_nul
 dec rax
 
 .coloca_nul:
-mov byte [rsi + rax], 0 ; poe null no final 
+mov byte [rsi + rax], 0 ; poe null no final
 
 .fim:
 pop rbp
@@ -48,42 +48,42 @@ escreve_string:
 push rbp
 mov rbp, rsp
 
-mov rsi, [rbp + 16] 
+mov rsi, [rbp + 16]
 
 xor rdx, rdx
 
 .conta_loop:
-cmp byte [rdx+rsi], 0 
+cmp byte [rdx+rsi], 0
 je .escreve
 inc rdx
 jmp .conta_loop
 
 .escreve:
-mov rax, 1 
+mov rax, 1
 mov rdi, 1
 syscall
 
-pop rbp 
-ret 
+pop rbp
+ret
 
 
 grava_string_arquivo:
     push rbp
     mov  rbp, rsp
 
-    mov  rdi, [rbp + 16]        
-    mov  rsi, [rbp + 24]        
+    mov  rdi, [rbp + 16]
+    mov  rsi, [rbp + 24]
 
-    xor  rdx, rdx               
+    xor  rdx, rdx
 .conta:
-    cmp  byte [rsi + rdx], 0    
+    cmp  byte [rsi + rdx], 0
     je   .escreve
-    inc  rdx                    
+    inc  rdx
     jmp  .conta
 
 .escreve:
-    mov  rax, 1                 
-    syscall                    
+    mov  rax, 1
+    syscall
 
     pop  rbp
     ret
@@ -128,17 +128,17 @@ gera_string_hexadecimal:
 ; abre_arquivo(char* nome_arquivo, int modo_abertura)
 ; Abre um arquivo com sys_open. Devolve o descritor em RAX.
 ; modo 0 = leitura, modo 577 = escrita + criação + truncamento
-abre_arquivo: 
+abre_arquivo:
     push rbp
     mov  rbp, rsp
     push rdi
     push rsi
     push rdx
 
-    mov  rax, 2             
-    mov  rdi, [rbp + 16]    
-    mov  rsi, [rbp + 24]    
-    mov  rdx, 438           
+    mov  rax, 2
+    mov  rdi, [rbp + 16]
+    mov  rsi, [rbp + 24]
+    mov  rdx, 438
     syscall
 
     pop  rdx
@@ -154,8 +154,8 @@ fecha_arquivo:
     mov  rbp, rsp
     push rdi
 
-    mov  rax, 3             
-    mov  rdi, [rbp + 16]    
+    mov  rax, 3
+    mov  rdi, [rbp + 16]
     syscall
 
     pop  rdi
@@ -170,11 +170,11 @@ le_byte_arquivo:
     push rdi
     push rsi
     push rdx
-    
-    mov  rax, 0             
-    mov  rdi, [rbp + 16] 
-    mov  rsi, [rbp + 24]    
-    mov  rdx, 1             
+
+    mov  rax, 0
+    mov  rdi, [rbp + 16]
+    mov  rsi, [rbp + 24]
+    mov  rdx, 1
     syscall
 
     pop  rdx
@@ -184,29 +184,58 @@ le_byte_arquivo:
     ret
 
 _start:
-
-    lea  rdi, [msg_in]
+    ; pede e abre o arquivo de entrada
+    push msg_in
     call escreve_string
-    lea  rdi, [nome_in]
-    mov  esi, 256
-    call le_string
+    add  rsp, 8
 
-    lea  rdi, [nome_in]
-    xor  esi, esi      
+    push 256
+    push nome_in
+    call le_string
+    add  rsp, 16
+
+    push 0                  ; modo leitura
+    push nome_in
     call abre_arquivo
+    add  rsp, 16
     test rax, rax
     js   erro
     mov  [desc_in], rax
-    
-    lea  rdi, [msg_out]
-    call escreve_string
-    lea  rdi, [nome_out]
-    mov  esi, 256
-    call le_string
 
-    lea  rdi, [nome_out]
-    mov  esi, 577
+    ; pede e abre o arquivo de saída
+    push msg_out
+    call escreve_string
+    add  rsp, 8
+
+    push 256
+    push nome_out
+    call le_string
+    add  rsp, 16
+
+    push 577                ; escrita + criação + truncamento
+    push nome_out
     call abre_arquivo
+    add  rsp, 16
     test rax, rax
     js   erro
     mov  [desc_out], rax
+
+fim:
+    push qword [desc_in]
+    call fecha_arquivo
+    add  rsp, 8
+    push qword [desc_out]
+    call fecha_arquivo
+    add  rsp, 8
+
+    mov  rax, 60            ; sys_exit
+    xor  rdi, rdi
+    syscall
+
+erro:
+    push msg_err
+    call escreve_string
+    add  rsp, 8
+    mov  rax, 60
+    mov  rdi, 1
+    syscall
