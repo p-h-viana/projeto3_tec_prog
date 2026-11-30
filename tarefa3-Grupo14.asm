@@ -110,6 +110,9 @@ gera_string_hexadecimal:
     add  rdi, 2
 
     bsr  rcx, rax               ; posição do bit 1 mais alto
+    jnz  .tem_bit
+    xor  rcx, rcx               ; valor 0: não tem bit 1, escreve só um dígito
+.tem_bit:
     and  rcx, -4                ; shift do primeiro dígito
 
 .proximo_digito:
