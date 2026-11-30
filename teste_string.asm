@@ -16,7 +16,11 @@ _start:
     mov  rdx, 438
     syscall
     mov  [descritor], rax
-
+    lea  rbx, [msg_teste]
+    push rbx
+    push qword [descritor]
+    call grava_string_arquivo
+    add  rsp, 16
     mov  rax, 3
     mov  rdi, [descritor]
     syscall
