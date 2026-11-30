@@ -125,7 +125,7 @@ gera_string_hexadecimal:
     pop  rbp
     ret
 
-    abre_arquivo:
+abre_arquivo:
     push rbp
     mov  rbp, rsp
     push rdi
@@ -144,7 +144,7 @@ gera_string_hexadecimal:
     pop  rbp
     ret
 
-    fecha_arquivo:
+fecha_arquivo:
     push rbp
     mov  rbp, rsp
     push rdi
@@ -153,6 +153,25 @@ gera_string_hexadecimal:
     mov  rdi, [rbp + 16]    
     syscall
 
+    pop  rdi
+    pop  rbp
+    ret
+
+le_byte_arquivo:
+    push rbp
+    mov  rbp, rsp
+    push rdi
+    push rsi
+    push rdx
+
+    mov  rax, 0             ; sys_read
+    mov  rdi, [rbp + 16]    ; descritor
+    mov  rsi, [rbp + 24]    ; endereço onde guardar o byte
+    mov  rdx, 1             ; ler só 1 byte
+    syscall
+
+    pop  rdx
+    pop  rsi
     pop  rdi
     pop  rbp
     ret
