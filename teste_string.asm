@@ -5,6 +5,7 @@ section .data
 
 section .bss
     descritor   resq 1
+    buffer_hex resb 16
 
 section .text
 %include "tarefa3-Grupo14.asm"
@@ -15,8 +16,13 @@ _start:
     mov  rsi, 577
     mov  rdx, 438
     syscall
-    mov  [descritor], rax
-    lea  rbx, [msg_teste]
+    lea  rbx, [buffer_hex]
+    push rbx
+    push 0x41
+    call gera_string_hexadecimal
+    add  rsp, 16
+
+    lea  rbx, [buffer_hex]
     push rbx
     push qword [descritor]
     call grava_string_arquivo

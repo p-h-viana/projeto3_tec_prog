@@ -2,7 +2,6 @@ section .data
     msg_in   db "Arquivo de entrada: ", 0
     msg_out  db "Arquivo de saida: ", 0
     msg_err  db "Erro ao abrir arquivo", 10, 0
-    msg_teste db "0x41", 10, 0
 
 section .bss
     nome_in   resb 256
@@ -101,7 +100,8 @@ gera_string_hexadecimal:
     mov  byte [rdi + 1], 'x'
     add  rdi, 2
 
-    mov  rcx, 60                ; começa no mais alto (16 dígitos)
+    bsr  rcx, rax               ; posição do bit 1 mais alto
+    and  rcx, -4                ; shift do primeiro dígito
 
 .proximo_digito:
     mov  rdx, rax
