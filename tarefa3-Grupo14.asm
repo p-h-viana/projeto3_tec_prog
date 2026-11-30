@@ -6,8 +6,6 @@ section .data
 section .bss
     nome_in   resb 256
     nome_out  resb 256
-    desc_in     resq 1
-    desc_out    resq 1
 
 section .text
 global _start
@@ -99,8 +97,10 @@ gera_string_hexadecimal:
     mov  byte [rdi], '0'
     mov  byte [rdi + 1], 'x'
     add  rdi, 2
+
     bsr  rcx, rax               ; posição do bit 1 mais alto
     and  rcx, -4                ; shift do primeiro dígito
+
     
 .proximo_digito:
     mov  rdx, rax
@@ -124,63 +124,7 @@ gera_string_hexadecimal:
     pop  rbp
     ret
 
-; abre_arquivo(char* nome_arquivo, int modo_abertura)
-; Abre um arquivo com sys_open. Devolve o descritor em RAX.
-; modo 0 = leitura, modo 577 = escrita + criação + truncamento
-abre_arquivo: 
-    push rbp
-    mov  rbp, rsp
-    push rdi
-    push rsi
-    push rdx
 
-    mov  rax, 2             
-    mov  rdi, [rbp + 16]    
-    mov  rsi, [rbp + 24]    
-    mov  rdx, 438           
-    syscall
-
-    pop  rdx
-    pop  rsi
-    pop  rdi
-    pop  rbp
-    ret
-
-; fecha_arquivo(int descritor_arquivo)
-; Fecha um arquivo aberto com sys_close.
-fecha_arquivo:
-    push rbp
-    mov  rbp, rsp
-    push rdi
-
-    mov  rax, 3             
-    mov  rdi, [rbp + 16]    
-    syscall
-
-    pop  rdi
-    pop  rbp
-    ret
-
-; le_byte_arquivo(int descritor_arquivo, char* byte_arq)
-; Lê 1 byte do arquivo. Devolve em RAX quantos bytes leu (0 = fim do arquivo).
-le_byte_arquivo:
-    push rbp
-    mov  rbp, rsp
-    push rdi
-    push rsi
-    push rdx
-    
-    mov  rax, 0             
-    mov  rdi, [rbp + 16] 
-    mov  rsi, [rbp + 24]    
-    mov  rdx, 1             
-    syscall
-
-    pop  rdx
-    pop  rsi
-    pop  rdi
-    pop  rbp
-    ret
 
 _start:
 
@@ -189,23 +133,3 @@ _start:
     lea  rdi, [nome_in]
     mov  esi, 256
     call le_string
-
-    lea  rdi, [nome_in]
-    xor  esi, esi      
-    call abre_arquivo
-    test rax, rax
-    js   erro
-    mov  [desc_in], rax
-    
-    lea  rdi, [msg_out]
-    call escreve_string
-    lea  rdi, [nome_out]
-    mov  esi, 256
-    call le_string
-
-    lea  rdi, [nome_out]
-    mov  esi, 577
-    call abre_arquivo
-    test rax, rax
-    js   erro
-    mov  [desc_out], rax
