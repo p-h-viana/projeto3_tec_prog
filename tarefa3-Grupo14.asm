@@ -128,7 +128,6 @@ gera_string_hexadecimal:
 ; abre_arquivo(char* nome_arquivo, int modo_abertura)
 ; Abre um arquivo com sys_open. Devolve o descritor em RAX.
 ; modo 0 = leitura, modo 577 = escrita + criação + truncamento
-
 abre_arquivo: 
     push rbp
     mov  rbp, rsp
@@ -171,9 +170,9 @@ le_byte_arquivo:
     push rdi
     push rsi
     push rdx
-
+    
     mov  rax, 0             
-    mov  rdi, [rbp + 16]    ; descritor
+    mov  rdi, [rbp + 16] 
     mov  rsi, [rbp + 24]    
     mov  rdx, 1             
     syscall
