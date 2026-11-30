@@ -2,6 +2,7 @@ section .data
     msg_in   db "Arquivo de entrada: ", 0
     msg_out  db "Arquivo de saida: ", 0
     msg_err  db "Erro ao abrir arquivo", 10, 0
+    msg_teste db "0x41", 10, 0
 
 section .bss
     nome_in   resb 256
@@ -65,6 +66,25 @@ ret
 
 
 grava_string_arquivo:
+    push rbp
+    mov  rbp, rsp
+
+    mov  rdi, [rbp + 16]        
+    mov  rsi, [rbp + 24]        
+
+    xor  rdx, rdx               
+.conta:
+    cmp  byte [rsi + rdx], 0    
+    je   .escreve
+    inc  rdx                    
+    jmp  .conta
+
+.escreve:
+    mov  rax, 1                 
+    syscall                    
+
+    pop  rbp
+    ret
 
 
 
