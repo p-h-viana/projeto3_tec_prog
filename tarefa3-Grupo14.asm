@@ -2,7 +2,6 @@ section .data
     msg_in   db "Arquivo de entrada: ", 0
     msg_out  db "Arquivo de saida: ", 0
     msg_err  db "Erro ao abrir arquivo", 10, 0
-    msg_teste db "0x41", 10, 0
 
 section .bss
     nome_in   resb 256
