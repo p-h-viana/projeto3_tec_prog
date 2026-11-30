@@ -7,6 +7,8 @@ section .data
 section .bss
     nome_in   resb 256
     nome_out  resb 256
+    desc_in     resq 1
+    desc_out    resq 1
 
 section .text
 global _start
@@ -132,3 +134,23 @@ _start:
     lea  rdi, [nome_in]
     mov  esi, 256
     call le_string
+
+    lea  rdi, [nome_in]
+    xor  esi, esi      
+    call abre_arquivo
+    test rax, rax
+    js   erro
+    mov  [desc_in], rax
+    
+    lea  rdi, [msg_out]
+    call escreve_string
+    lea  rdi, [nome_out]
+    mov  esi, 256
+    call le_string
+
+    lea  rdi, [nome_out]
+    mov  esi, 577
+    call abre_arquivo
+    test rax, rax
+    js   erro
+    mov  [desc_out], rax
