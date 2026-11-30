@@ -89,6 +89,39 @@ grava_string_arquivo:
 
 
 gera_string_hexadecimal:
+    push rbp
+    mov  rbp, rsp
+
+    mov  rax, [rbp + 16]
+    mov  rdi, [rbp + 24]
+
+    mov  byte [rdi], '0'
+    mov  byte [rdi + 1], 'x'
+    add  rdi, 2
+
+    mov  rcx, 60                ; começa no mais alto (16 dígitos)
+
+.proximo_digito:
+    mov  rdx, rax
+    shr  rdx, cl
+    and  rdx, 0xF
+    cmp  rdx, 9
+    jbe  .eh_numero
+    add  rdx, 'A' - 10
+    jmp  .guarda
+.eh_numero:
+    add  rdx, '0'
+.guarda:
+    mov  [rdi], dl
+    inc  rdi
+    sub  rcx, 4
+    jns  .proximo_digito
+
+    mov  byte [rdi], 10
+    mov  byte [rdi + 1], 0
+
+    pop  rbp
+    ret
 
 
 
