@@ -1,3 +1,15 @@
+section .data
+    msg_in   db "Arquivo de entrada: ", 0
+    msg_out  db "Arquivo de saida: ", 0
+    msg_err  db "Erro ao abrir arquivo", 10, 0
+
+section .bss
+    nome_in   resb 256
+    nome_out  resb 256
+
+section .text
+global _start
+
 le_string:
 ; salva rbp para nao sobrescrever 
     push rbp
@@ -50,3 +62,13 @@ syscall
 
 pop rbp 
 ret 
+
+
+
+_start:
+
+    lea  rdi, [msg_in]
+    call escreve_string
+    lea  rdi, [nome_in]
+    mov  esi, 256
+    call le_string
