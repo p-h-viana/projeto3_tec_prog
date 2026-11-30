@@ -132,6 +132,12 @@ gera_string_hexadecimal:
     push rsi
     push rdx
 
+    mov  rax, 2             
+    mov  rdi, [rbp + 16]    
+    mov  rsi, [rbp + 24]    
+    mov  rdx, 438           
+    syscall
+
     pop  rdx
     pop  rsi
     pop  rdi
