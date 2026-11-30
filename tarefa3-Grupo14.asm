@@ -8,6 +8,8 @@ section .bss
     nome_out  resb 256
     desc_in     resq 1
     desc_out    resq 1
+    byte_arq    resb 1
+    buf_hex     resb 16
 
 section .text
 global _start
@@ -219,6 +221,28 @@ _start:
     test rax, rax
     js   erro
     mov  [desc_out], rax
+
+loop_principal:
+    push byte_arq
+    push qword [desc_in]
+    call le_byte_arquivo
+    add  rsp, 16
+    test rax, rax
+    jz   fim                ; fim do arquivo
+
+    movzx r12d, byte [byte_arq]
+
+.grava:
+    push buf_hex
+    push r12
+    call gera_string_hexadecimal
+    add  rsp, 16
+
+    push buf_hex
+    push qword [desc_out]
+    call grava_string_arquivo
+    add  rsp, 16
+    jmp  loop_principal
 
 fim:
     push qword [desc_in]
