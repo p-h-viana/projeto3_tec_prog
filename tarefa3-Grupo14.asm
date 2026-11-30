@@ -144,6 +144,18 @@ gera_string_hexadecimal:
     pop  rbp
     ret
 
+    fecha_arquivo:
+    push rbp
+    mov  rbp, rsp
+    push rdi
+
+    mov  rax, 3             
+    mov  rdi, [rbp + 16]    
+    syscall
+
+    pop  rdi
+    pop  rbp
+    ret
 
 _start:
 
