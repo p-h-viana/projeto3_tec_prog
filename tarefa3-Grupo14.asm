@@ -64,6 +64,13 @@ pop rbp
 ret 
 
 
+grava_string_arquivo:
+
+
+
+gera_string_hexadecimal:
+
+
 
 _start:
 
