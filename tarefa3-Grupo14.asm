@@ -15,35 +15,42 @@ section .text
 global _start
 
 le_string:
-; salva rbp para nao sobrescrever
+; le um caractere por vez ate o ENTER ou ate encher o buffer
     push rbp
-    mov rbp, rsp
+    mov  rbp, rsp
 
-;coloca os parametros nos registradores certos
+    mov  r8, 0                  ; quantidade de caracteres lidos
+    mov  r9, [rbp + 24]
+    dec  r9                     ; deixa espaco para o NUL
 
-    mov rsi, [rbp + 16]
-    mov rdx, [rbp + 24]
-    dec rdx
+.loop:
+    cmp  r8, r9
+    jge  .fim
 
-;le a entrada
-
-    mov rax, 0
-    mov rdi, 0
+    mov  rax, 0
+    mov  rdi, 0
+    mov  rsi, [rbp + 16]
+    add  rsi, r8                ; posicao do proximo caractere
+    mov  rdx, 1
     syscall
 
-cmp rax, 0 ; ve se tem algo
-jle .fim
+    cmp  rax, 1                 ; nao leu nada: fim da entrada
+    jne  .fim
 
-cmp byte [rsi + rax - 1], 10 ; ve se tem enter
-jne .coloca_nul
-dec rax
+    mov  rsi, [rbp + 16]
+    cmp  byte [rsi + r8], 10    ; chegou no ENTER
+    je   .fim
 
-.coloca_nul:
-mov byte [rsi + rax], 0 ; poe null no final
+    inc  r8
+    jmp  .loop
 
 .fim:
-pop rbp
-ret
+    mov  rsi, [rbp + 16]
+    mov  byte [rsi + r8], 0     ; poe NUL no final (no lugar do ENTER)
+    mov  rax, r8
+
+    pop  rbp
+    ret
 
 escreve_string:
 push rbp
