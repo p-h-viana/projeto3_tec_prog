@@ -97,9 +97,9 @@ gera_string_hexadecimal:
     mov  byte [rdi], '0'
     mov  byte [rdi + 1], 'x'
     add  rdi, 2
-
-    mov  rcx, 60                ; começa no mais alto (16 dígitos)
-
+    bsr  rcx, rax               ; posição do bit 1 mais alto
+    and  rcx, -4                ; shift do primeiro dígito
+    
 .proximo_digito:
     mov  rdx, rax
     shr  rdx, cl
