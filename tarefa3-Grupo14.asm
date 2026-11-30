@@ -230,7 +230,53 @@ loop_principal:
     test rax, rax
     jz   fim                ; fim do arquivo
 
-    movzx r12d, byte [byte_arq]
+    movzx ebx, byte [byte_arq]
+
+    cmp  ebx, 0x80          ; 0xxxxxxx -> 1 byte
+    jb   .um
+
+    mov  eax, ebx
+    and  eax, 0xE0
+    cmp  eax, 0xC0          ; 110xxxxx -> 2 bytes
+    je   .dois
+
+    mov  eax, ebx
+    and  eax, 0xF0
+    cmp  eax, 0xE0          ; 1110xxxx -> 3 bytes
+    je   .tres
+
+    mov  r12d, ebx          ; 11110xxx -> 4 bytes
+    and  r12d, 0x07
+    mov  r13d, 3
+    jmp  .continuacao
+
+.um:
+    mov  r12d, ebx
+    xor  r13d, r13d
+    jmp  .continuacao
+.dois:
+    mov  r12d, ebx
+    and  r12d, 0x1F
+    mov  r13d, 1
+    jmp  .continuacao
+.tres:
+    mov  r12d, ebx
+    and  r12d, 0x0F
+    mov  r13d, 2
+
+.continuacao:               ; r12 = code point parcial, r13 = bytes que faltam
+    test r13d, r13d
+    jz   .grava
+    push byte_arq
+    push qword [desc_in]
+    call le_byte_arquivo
+    add  rsp, 16
+    movzx eax, byte [byte_arq]
+    and  eax, 0x3F          ; 10xxxxxx -> pega os 6 bits de dados
+    shl  r12d, 6
+    or   r12d, eax
+    dec  r13d
+    jmp  .continuacao
 
 .grava:
     push buf_hex
