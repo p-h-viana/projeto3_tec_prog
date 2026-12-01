@@ -14,8 +14,11 @@ section .bss
 section .text
 global _start
 
+; le_string(char* buffer, int tam_max)
+; Lê uma linha da entrada padrão com sys_read, um caractere por vez, até o
+; ENTER ou até encher o buffer. Termina a string com NUL (no lugar do ENTER).
+; Devolve em RAX a quantidade de caracteres lidos.
 le_string:
-; le um caractere por vez ate o ENTER ou ate encher o buffer
     push rbp
     mov  rbp, rsp
 
@@ -52,29 +55,33 @@ le_string:
     pop  rbp
     ret
 
+; escreve_string(char* buffer)
+; Escreve na saída padrão (sys_write) uma string terminada em NUL.
+; Primeiro conta o tamanho da string, depois escreve tudo de uma vez.
 escreve_string:
-push rbp
-mov rbp, rsp
+    push rbp
+    mov  rbp, rsp
 
-mov rsi, [rbp + 16]
+    mov  rsi, [rbp + 16]
 
-xor rdx, rdx
-
+    xor  rdx, rdx               ; rdx = tamanho da string
 .conta_loop:
-cmp byte [rdx+rsi], 0
-je .escreve
-inc rdx
-jmp .conta_loop
+    cmp  byte [rsi + rdx], 0
+    je   .escreve
+    inc  rdx
+    jmp  .conta_loop
 
 .escreve:
-mov rax, 1
-mov rdi, 1
-syscall
+    mov  rax, 1                 ; sys_write
+    mov  rdi, 1                 ; saída padrão
+    syscall
 
-pop rbp
-ret
+    pop  rbp
+    ret
 
-
+; grava_string_arquivo(int descritor_arquivo, char* buffer)
+; Grava no arquivo (sys_write) uma string terminada em NUL.
+; O LF é gravado junto com a string, mas o NUL não.
 grava_string_arquivo:
     push rbp
     mov  rbp, rsp
@@ -82,7 +89,7 @@ grava_string_arquivo:
     mov  rdi, [rbp + 16]
     mov  rsi, [rbp + 24]
 
-    xor  rdx, rdx
+    xor  rdx, rdx               ; rdx = tamanho sem o NUL
 .conta:
     cmp  byte [rsi + rdx], 0
     je   .escreve
@@ -96,8 +103,9 @@ grava_string_arquivo:
     pop  rbp
     ret
 
-
-
+; gera_string_hexadecimal(int valor, char* buffer)
+; Converte o valor para hexadecimal maiúsculo com prefixo 0x e sem zeros à
+; esquerda (ex.: 0x1F60E). Acrescenta LF e termina a string com NUL.
 gera_string_hexadecimal:
     push rbp
     mov  rbp, rsp
